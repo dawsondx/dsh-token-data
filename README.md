@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
+  <a href="https://www.npmjs.com/package/dsh-token-data"><img src="https://img.shields.io/npm/v/dsh-token-data.svg" alt="npm 版本"></a>
   <img src="https://img.shields.io/badge/DSH-0.1.0--rc.6-1f2937.svg" alt="DSH 0.1.0-rc.6">
   <img src="https://img.shields.io/badge/build-none-1f6feb.svg" alt="无构建步骤">
   <img src="https://img.shields.io/badge/API-read--only-22c55e.svg" alt="只读 API">
@@ -52,7 +53,13 @@
 
 **前置条件：** 可正常运行的 DSH（`dsh web` 能启动）、Node.js ≥ 20。
 
-### 方式一：clone 后安装（推荐）
+### 方式一：从 npm 安装（推荐）
+
+```bash
+dsh plugin --profile web add dsh-token-data
+```
+
+### 方式二：clone 后安装（审阅源码 / 参与贡献）
 
 ```bash
 git clone https://github.com/dawsondx/dsh-token-data.git
@@ -62,7 +69,7 @@ dsh plugin --profile web add \
   .
 ```
 
-### 方式二：直接从 GitHub 添加
+### 方式三：直接从 GitHub 添加（无需 npm）
 
 ```bash
 dsh plugin --profile web add \
@@ -70,7 +77,7 @@ dsh plugin --profile web add \
   github:dawsondx/dsh-token-data
 ```
 
-### 方式三：本地开发
+### 方式四：本地开发
 
 ```bash
 dsh plugin --profile web add link:C:/path/to/dsh-token-data

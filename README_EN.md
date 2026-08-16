@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
+  <a href="https://www.npmjs.com/package/dsh-token-data"><img src="https://img.shields.io/npm/v/dsh-token-data.svg" alt="npm version"></a>
   <img src="https://img.shields.io/badge/DSH-0.1.0--rc.6-1f2937.svg" alt="DSH 0.1.0-rc.6">
   <img src="https://img.shields.io/badge/build-none-1f6feb.svg" alt="no build step">
   <img src="https://img.shields.io/badge/API-read--only-22c55e.svg" alt="read-only API">
@@ -52,7 +53,13 @@ Providers without a public balance API show an explicit **no public balance inte
 
 **Prerequisites:** a working DSH (`dsh web` runs), Node.js >= 20.
 
-### Option A - clone and add (recommended)
+### Option A - install from npm (recommended)
+
+```bash
+dsh plugin --profile web add dsh-token-data
+```
+
+### Option B - clone and add (review the source / contribute)
 
 ```bash
 git clone https://github.com/dawsondx/dsh-token-data.git
@@ -62,7 +69,7 @@ dsh plugin --profile web add \
   .
 ```
 
-### Option B - add directly from GitHub
+### Option C - add directly from GitHub (no npm needed)
 
 ```bash
 dsh plugin --profile web add \
@@ -70,7 +77,7 @@ dsh plugin --profile web add \
   github:dawsondx/dsh-token-data
 ```
 
-### Option C - local development
+### Option D - local development
 
 ```bash
 dsh plugin --profile web add link:C:/path/to/dsh-token-data
