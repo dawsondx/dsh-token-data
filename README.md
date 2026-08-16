@@ -130,6 +130,11 @@ npm run check   # 对每个 lib 文件执行 node --check
 
 `lib/usage.js` 与 `lib/balance.js` 是纯模块（无 cordis 依赖）——折叠与余额解析可以在 DSH 之外对真实日志做单元测试与验证。
 
+## 致谢
+
+- [dsh-usage-stats](https://github.com/Ychris12138/dsh-usage-stats)（MIT，© 2026 dsh-usage-stats contributors）——本项目的改造基础：内部插件 id `usage-stats` 与 API 路由保持不变以兼容既有配置，包名与前端 bundle 为全新实现。
+- [cc-switch](https://github.com/farion1231/cc-switch)（MIT）——统计面板 UI（Hero 汇总卡片、SVG 堆叠趋势图、表格数字）的设计灵感，以及 `formatTokensShort` 本地化数字格式逻辑（zh/ja 用 亿/万，en 用 K/M/B）。
+
 ## 许可证
 
 [MIT](./LICENSE) © dawsondx
