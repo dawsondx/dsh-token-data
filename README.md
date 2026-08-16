@@ -1,54 +1,58 @@
 <p align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="dsh-token-data: a token-usage dashboard for the DeepSeek Harness web GUI - per-day usage heatmap, provider balances and subscription quotas in one floating panel">
+  <b>中文</b> · <a href="./README_EN.md">English</a>
+</p>
+
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="dsh-token-data：面向 DeepSeek Harness Web 图形界面的 Token 用量仪表盘——每日用量热力图、供应商余额与订阅配额，尽在一个浮动面板">
 </p>
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/DSH-0.1.0--rc.6-1f2937.svg" alt="DSH 0.1.0-rc.6">
-  <img src="https://img.shields.io/badge/build-none-1f6feb.svg" alt="no build step">
-  <img src="https://img.shields.io/badge/API-read--only-22c55e.svg" alt="read-only API">
+  <img src="https://img.shields.io/badge/build-none-1f6feb.svg" alt="无构建步骤">
+  <img src="https://img.shields.io/badge/API-read--only-22c55e.svg" alt="只读 API">
 </p>
 
-**dsh-token-data** is a [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) plugin that puts a live token-usage dashboard inside the `dsh web` GUI. Click the sidebar footer badge to open a floating panel with your per-day token burn, provider balances and subscription quota windows - no tab-switching between provider dashboards, no spreadsheet bookkeeping.
+**dsh-token-data** 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的插件，把实时 Token 用量仪表盘带进 `dsh web` 图形界面。点击侧边栏底部的徽章即可打开浮动面板，查看每日 Token 消耗、各供应商余额与订阅配额窗口——不必在多个供应商后台之间来回切换，也无需手工记账。
 
-## What you get
+## 你能看到什么
 
-| You want to know | The panel shows |
+| 你想知道什么 | 面板会告诉你 |
 | --- | --- |
-| How many tokens did I burn today / this month? | Hero summary cards + a Codex-style **daily heatmap** |
-| Where are the tokens going? | **Per-day, per-model** breakdown with a 7-day stacked trend chart |
-| Is my DeepSeek balance about to run out? | **Provider balances** (DeepSeek, OpenRouter, Moonshot/Kimi, Z.ai ...) |
-| How much of my subscription window is left? | **Quota windows** for OpenCode Go, Z.ai, Kimi and MiniMax token plans |
-| Is my prompt cache actually helping? | **Cache hit rate** per day, right next to the totals |
+| 今天 / 这个月烧了多少 Token？ | Hero 汇总卡片 + Codex 风格**每日热力图** |
+| Token 都花到哪去了？ | **按日、按模型**的明细 + 7 日堆叠趋势图 |
+| DeepSeek 余额是不是快用完了？ | **供应商余额**（DeepSeek、OpenRouter、Moonshot/Kimi、Z.ai 等） |
+| 订阅窗口还剩多少？ | OpenCode Go、Z.ai、Kimi、MiniMax 的**配额窗口** |
+| 提示词缓存真的有用吗？ | 每日**缓存命中率**，就在总数旁边 |
 
-## Why it is different
+## 它有什么不同
 
-- **Zero build step** - the browser bundle is a hand-written `__ModuleLoader__` module (no bundler, no npm install for consumers); the server is plain ESM. Clone, add, restart.
-- **Read-only, loopback-only API** - five `GET` endpoints behind a peer-socket loopback fence; nothing is ever written to your sessions.
-- **Keys stay in the credentials seam** - provider API keys are resolved through the harness credentials service at request time. The plugin stores nothing.
-- **Incremental aggregation** - per-session fold state is cached (`<DSH_HOME>/storages/usage-stats-cache.json`); steady-state cost stays O(new events) no matter how large the logs grow.
-- **Resilient panel** - network/timeout/HTTP errors get friendly localized messages, transient failures retry with backoff, and the last good payload is kept so a hiccup never blanks the panel.
-- **Locale-aware formatting** - 亿/万 for zh/ja, K/M/B for en.
+- **零构建步骤**——浏览器端是手写的 `__ModuleLoader__` 模块（无打包器、使用者无需 npm install）；服务端是纯 ESM。clone、添加、重启即可。
+- **只读、仅回环的 API**——5 个 `GET` 端点，位于 peer-socket 回环防护之后；绝不会写入你的会话。
+- **密钥留在凭据缝隙里**——供应商 API Key 在请求时通过 DSH 凭据服务解析。插件自身不存储任何密钥。
+- **增量聚合**——每个会话的折叠状态被缓存（`<DSH_HOME>/storages/usage-stats-cache.json`）；无论日志多大，稳态成本始终是 O(新增事件)。
+- **面板抗故障**——网络 / 超时 / HTTP 错误会归类为友好的本地化消息，瞬时失败带退避重试，并保留最后一次成功数据，网络抖动也不会让面板空白。
+- **本地化数字格式**——zh/ja 用 亿/万，en 用 K/M/B。
 
-## Supported providers
+## 支持的供应商
 
-| Provider | Balance | Subscription / quota |
+| 供应商 | 余额 | 订阅 / 配额 |
 | --- | --- | --- |
-| DeepSeek | `GET /user/balance` (CNY) | - |
-| OpenRouter | `GET /api/v1/credits` (management key) | - |
-| Moonshot / Kimi | `GET /v1/users/me/balance` | Kimi coding usage |
-| Z.ai (GLM) | `GET /api/paas/v4/balance` | Coding Plan quota windows |
-| OpenCode Go | - | Undocumented usage endpoint + workspace-dashboard fallback |
-| MiniMax | - | Token-plan remains (global / CN) |
-| Anything else | Generic `new-api` / `sub2api` / `general` adapters, plus declarative JSON-Pointer config | |
+| DeepSeek | `GET /user/balance`（CNY） | - |
+| OpenRouter | `GET /api/v1/credits`（需 Management Key） | - |
+| Moonshot / Kimi | `GET /v1/users/me/balance` | Kimi coding 用量 |
+| Z.ai（GLM） | `GET /api/paas/v4/balance` | Coding Plan 配额窗口 |
+| OpenCode Go | - | 未公开的用量端点 + 工作区面板兜底 |
+| MiniMax | - | Token 套餐余量（global / CN） |
+| 其他 | 通用 `new-api` / `sub2api` / `general` 适配器，以及声明式 JSON Pointer 配置 | |
 
-Providers without a public balance API show an explicit **no public balance interface** state instead of a guessed number.
+没有公开余额 API 的供应商会明确显示**无公开余额接口**状态，而不是猜测一个数字。
 
-## Install
+## 安装
 
-**Prerequisites:** a working DSH (`dsh web` runs), Node.js >= 20.
+**前置条件：** 可正常运行的 DSH（`dsh web` 能启动）、Node.js ≥ 20。
 
-### Option A - clone and add (recommended)
+### 方式一：clone 后安装（推荐）
 
 ```bash
 git clone https://github.com/dawsondx/dsh-token-data.git
@@ -58,7 +62,7 @@ dsh plugin --profile web add \
   .
 ```
 
-### Option B - add directly from GitHub
+### 方式二：直接从 GitHub 添加
 
 ```bash
 dsh plugin --profile web add \
@@ -66,17 +70,17 @@ dsh plugin --profile web add \
   github:dawsondx/dsh-token-data
 ```
 
-### Option C - local development
+### 方式三：本地开发
 
 ```bash
 dsh plugin --profile web add link:C:/path/to/dsh-token-data
 ```
 
-Restart `dsh web` after installing. The panel opens from the footer badge in the sidebar; use the profile's `cordis.patch.yml` to configure monitors (example below).
+安装完成后重启 `dsh web`。面板从侧边栏底部徽章打开；用 profile 的 `cordis.patch.yml` 配置监视器（示例见下）。
 
-## Configuration
+## 配置
 
-The plugin is a [DSH profile bundle](https://github.com/deepseek-ai/deepseek-harness) (`dsh.bundle.patch`), mounting the internal plugin id `usage-stats`. Attach monitors and per-provider options in your web profile's `cordis.patch.yml`:
+本插件是一个 [DSH profile bundle](https://github.com/deepseek-ai/deepseek-harness)（`dsh.bundle.patch`），内部插件 id 为 `usage-stats`。在 web profile 的 `cordis.patch.yml` 中挂载监视器并配置各供应商选项：
 
 ```yaml
 - id: usage-stats
@@ -84,48 +88,48 @@ The plugin is a [DSH profile bundle](https://github.com/deepseek-ai/deepseek-har
     monitors:
       deepseek-official:
         adapter: deepseek-balance
-        allowPrivateNetwork: true   # allow local proxy (TUN/fake-ip) resolution
+        allowPrivateNetwork: true   # 放行本地代理（TUN/fake-ip）解析
       minimax-cn:
         adapter: minimax-token-plan
-        region: cn                   # MiniMax CN account
+        region: cn                   # MiniMax 中国区账号
 ```
 
-## How it works
+## 工作原理
 
 ```mermaid
 flowchart LR
-  S[session event logs] --> F[incremental fold<br/>per-day / per-model]
-  F --> C[(usage-stats cache<br/>DSH_HOME/storages)]
-  C --> E[5 read-only loopback endpoints]
-  E --> P[web panel<br/>heatmap - balances - quotas]
-  K[credentials seam] -. resolve keys at request time .-> E
+  S[会话事件日志] --> F[增量折叠<br/>按日 / 按模型]
+  F --> C[(usage-stats 缓存<br/>DSH_HOME/storages)]
+  C --> E[5 个只读回环端点]
+  E --> P[网页面板<br/>热力图 · 余额 · 配额]
+  K[凭据缝隙] -. 请求时解析 Key .-> E
 ```
 
-The server registers five exact routes under `/api`, so they take precedence over the connection plugin's `/api` prefix handler. Live sessions fold their in-memory tail; persisted sessions only reprocess events after the backend's opaque revision changes (with contiguity checks so a truncated log is refolded exactly).
+服务端在 `/api` 下注册了 5 条精确路由，优先于连接插件的 `/api` 前缀处理器。活动会话只折叠内存中的增量；持久化会话在后端不透明修订号变化时才重新处理新事件（并做连续性检查，日志被截断时会精确重折叠）。
 
-| Endpoint | Purpose |
+| 端点 | 用途 |
 | --- | --- |
-| `GET /api/usage-stats/usage` | Per-day token usage across every session |
-| `GET /api/usage-stats/providers` | Configured providers + balance schemes |
-| `GET /api/usage-stats/balance?provider=<id>` | Balance for one provider |
-| `GET /api/usage-stats/subscriptions` | OpenCode Go + Z.ai quota windows |
-| `GET /api/usage-stats/account` | Unified account snapshot for one provider |
+| `GET /api/usage-stats/usage` | 所有会话的按日 Token 用量 |
+| `GET /api/usage-stats/providers` | 已配置的供应商 + 余额方案 |
+| `GET /api/usage-stats/balance?provider=<id>` | 单个供应商的余额 |
+| `GET /api/usage-stats/subscriptions` | OpenCode Go + Z.ai 配额窗口 |
+| `GET /api/usage-stats/account` | 单个供应商的统一账户快照 |
 
-## Security
+## 安全性
 
-- **Read-only** - every endpoint is `GET`; nothing is written to your sessions or logs.
-- **Loopback-only** - the peer-socket address (not the client-controlled `Host` header) must be a loopback interface; the `Host` header is only a secondary check.
-- **No key storage** - credentials are resolved through the harness credentials seam at request time; account snapshots redact sensitive headers (`authorization`, `cookie`, `api-key`, ...).
-- **Bounded upstream calls** - 15 s timeouts and 1 MB response caps on provider requests.
+- **只读**——每个端点都是 `GET`；不会写入你的会话或日志。
+- **仅回环**——必须是回环接口的 peer-socket 地址（而非客户端可控的 `Host` 头）；`Host` 头只是二次校验。
+- **不存密钥**——凭据在请求时经 DSH 凭据缝隙解析；账户快照会脱敏敏感头（`authorization`、`cookie`、`api-key` 等）。
+- **上游调用有界**——供应商请求带 15 秒超时与 1 MB 响应上限。
 
-## Development
+## 开发
 
 ```bash
-npm run check   # node --check on every lib file
+npm run check   # 对每个 lib 文件执行 node --check
 ```
 
-`lib/usage.js` and `lib/balance.js` are pure modules (no cordis imports) - the folding and balance parsing can be unit-tested and validated against real logs outside the harness.
+`lib/usage.js` 与 `lib/balance.js` 是纯模块（无 cordis 依赖）——折叠与余额解析可以在 DSH 之外对真实日志做单元测试与验证。
 
-## License
+## 许可证
 
 [MIT](./LICENSE) © dawsondx
