@@ -1,0 +1,7 @@
+# Mount the dsh-token-data server plugin when this package is registered as a
+# DeepSeek Harness profile bundle. The internal plugin id stays `usage-stats`
+# so the service code and API routes remain unchanged; only the package name
+# and the front-end bundle are new.
+- insert:
+    - id: usage-stats
+      name: dsh-token-data

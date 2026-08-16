@@ -1,0 +1,63 @@
+{
+  "name": "dsh-token-data",
+  "description": "Token usage dashboard, provider balances, and subscription quotas for the dsh web GUI",
+  "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dawsondx/dsh-token-data.git"
+  },
+  "homepage": "https://github.com/dawsondx/dsh-token-data#readme",
+  "bugs": "https://github.com/dawsondx/dsh-token-data/issues",
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "token-usage",
+    "token-data",
+    "usage",
+    "dsh-plugin",
+    "deepseek-harness-plugin",
+    "dashboard",
+    "observability",
+    "balance",
+    "quota",
+    "llm"
+  ],
+  "bin": {},
+  "files": [
+    "lib/",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "docs/"
+  ],
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./usage": "./lib/usage.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-ui-primitives"
+      ]
+    }
+  },
+  "scripts": {
+    "check": "node --check lib/index.js && node --check lib/usage.js && node --check lib/balance.js && node --check lib/subscriptions.js && node --check lib/accounts.js && node --check lib/client.js"
+  },
+  "devDependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "license": "MIT"
+}
