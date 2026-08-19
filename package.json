@@ -23,7 +23,6 @@
     "quota",
     "llm"
   ],
-  "bin": {},
   "files": [
     "lib/",
     "cordis.patch.yml",
