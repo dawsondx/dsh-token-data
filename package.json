@@ -1,7 +1,7 @@
 {
   "name": "dsh-token-data",
   "description": "Token usage dashboard, provider balances, and subscription quotas for the dsh web GUI",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dawsondx/dsh-token-data.git"
@@ -28,10 +28,11 @@
     "cordis.patch.yml",
     "README.md",
     "README_EN.md",
+    "CHANGELOG.md",
     "LICENSE",
-    "assets/readme/"
-  ],
-  "type": "module",
+    "assets/readme/",
+    "test/"
+  ],  "type": "module",
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
@@ -46,14 +47,13 @@
     "client": {
       "platform": "web",
       "inject": [
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-runtime",
-        "@deepseek-ai/dsh-client-ui-primitives"
+        "@deepseek-ai/dsh-client-locale"
       ]
     }
   },
   "scripts": {
-    "check": "node --check lib/index.js && node --check lib/usage.js && node --check lib/balance.js && node --check lib/subscriptions.js && node --check lib/accounts.js && node --check lib/client.js"
+    "check": "node --check lib/index.js && node --check lib/usage.js && node --check lib/balance.js && node --check lib/subscriptions.js && node --check lib/accounts.js && node --check lib/client.js",
+    "test": "node test/usage-fold.test.js"
   },
   "devDependencies": {
     "react": "^18.2.0",

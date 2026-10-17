@@ -9,7 +9,7 @@
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
   <a href="https://www.npmjs.com/package/dsh-token-data"><img src="https://img.shields.io/npm/v/dsh-token-data.svg" alt="npm 版本"></a>
-  <img src="https://img.shields.io/badge/DSH-0.1.0--rc.6-1f2937.svg" alt="DSH 0.1.0-rc.6">
+  <img src="https://img.shields.io/badge/DSH-0.2.0--rc.2-1f2937.svg" alt="DSH 0.2.0-rc.2">
   <img src="https://img.shields.io/badge/build-none-1f6feb.svg" alt="无构建步骤">
   <img src="https://img.shields.io/badge/API-read--only-22c55e.svg" alt="只读 API">
 </p>
@@ -28,12 +28,13 @@
 
 ## 它有什么不同
 
+- **跟进 DSH 0.2**——用量改由 `sessionPersistence` 的分页日志读取（`list` / `open` / `read`），不再依赖已废弃的同步 `Session` 事件读取；供应商连接信息改由 `settings.describe()` 的实时配置投影取得；前端不再 import 任何 Harness 客户端包（图标自绘），因此不会因为 primitives 图标集改名而渲染崩溃。
 - **零构建步骤**——浏览器端是手写的 `__ModuleLoader__` 模块（无打包器、使用者无需 npm install）；服务端是纯 ESM。clone、添加、重启即可。
 - **只读、仅回环的 API**——5 个 `GET` 端点，位于 peer-socket 回环防护之后；绝不会写入你的会话。
 - **密钥留在凭据缝隙里**——供应商 API Key 在请求时通过 DSH 凭据服务解析。插件自身不存储任何密钥。
-- **增量聚合**——每个会话的折叠状态被缓存（`<DSH_HOME>/storages/usage-stats-cache.json`）；无论日志多大，稳态成本始终是 O(新增事件)。
+- **增量聚合**——每个会话的折叠状态被缓存（`<DSH_HOME>/storages/usage-stats-cache.json`），按日志产物的稳定标识（大小 + 事件数）判重；无论日志多大，稳态成本始终是 O(新增事件)（实测本地 121 个会话约 0.2 秒）。
 - **面板抗故障**——网络 / 超时 / HTTP 错误会归类为友好的本地化消息，瞬时失败带退避重试，并保留最后一次成功数据，网络抖动也不会让面板空白。
-- **本地化数字格式**——zh/ja 用 亿/万，en 用 K/M/B。
+- **本地化数字格式**——zh/ja 用 亿/万，en 用 K/M/B；徽章与面板跟随浅色 / 深色主题的所有颜色令牌。
 
 ## 支持的供应商
 
@@ -112,7 +113,9 @@ flowchart LR
   K[凭据缝隙] -. 请求时解析 Key .-> E
 ```
 
-服务端在 `/api` 下注册了 5 条精确路由，优先于连接插件的 `/api` 前缀处理器。活动会话只折叠内存中的增量；持久化会话在后端不透明修订号变化时才重新处理新事件（并做连续性检查，日志被截断时会精确重折叠）。
+服务端在 `/api` 下注册了 5 条精确路由，优先于连接插件的 `/api` 前缀处理器。聚合以 `sessionPersistence` 为准：`list()` 给出每个已存会话的日志产物，`open(id, "read")` + `read(offset)` 增量取回新事件；产物未变化（大小 + 事件数相同）的会话整轮跳过，因此稳态成本与历史日志总量无关。
+
+折叠规则与 Harness 自身的 `token-meter` 投影一致：用量取自 `assistant/message` 的 `data.usage`，缺失时退回该事件 `stream` 里最后一个 `usage` chunk；`assistant/attempt`（失败 / 重试的尝试）同样计入。同一 `(turn, step)` 重复上报时**替换**而非累加，`llm/retry-started` 会清空该槽位，使重试后的新尝试正常累加。fork 出的会话只统计自身事件（`inheritedEventCount` 之后），所以祖先会话的用量不会被重复计算。无法打开的旧格式日志会被记住并排除在总量之外，只汇总为一条警告，不会反复拖慢每次刷新。
 
 | 端点 | 用途 |
 | --- | --- |
@@ -133,9 +136,10 @@ flowchart LR
 
 ```bash
 npm run check   # 对每个 lib 文件执行 node --check
+npm test        # 折叠语义（替换 / 重试 / 模型归属）的纯函数断言
 ```
 
-`lib/usage.js` 与 `lib/balance.js` 是纯模块（无 cordis 依赖）——折叠与余额解析可以在 DSH 之外对真实日志做单元测试与验证。
+`lib/usage.js` 与 `lib/balance.js` 是纯模块（无 cordis 依赖）——折叠与余额解析可以在 DSH 之外对真实日志做单元测试与验证。浏览器端没有任何构建步骤：改完 `lib/client.js` 直接刷新页面即可（Harness 的 client-hmr 会按文件变更重新提供 bundle）；服务端 `lib/index.js` 属于 Node 模块图，改动后需要重启 `dsh web`。
 
 ## 致谢
 

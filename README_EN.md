@@ -9,7 +9,7 @@
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
   <a href="https://www.npmjs.com/package/dsh-token-data"><img src="https://img.shields.io/npm/v/dsh-token-data.svg" alt="npm version"></a>
-  <img src="https://img.shields.io/badge/DSH-0.1.0--rc.6-1f2937.svg" alt="DSH 0.1.0-rc.6">
+  <img src="https://img.shields.io/badge/DSH-0.2.0--rc.2-1f2937.svg" alt="DSH 0.2.0-rc.2">
   <img src="https://img.shields.io/badge/build-none-1f6feb.svg" alt="no build step">
   <img src="https://img.shields.io/badge/API-read--only-22c55e.svg" alt="read-only API">
 </p>
@@ -28,12 +28,13 @@
 
 ## Why it is different
 
+- **Tracks DSH 0.2** - usage is read from `sessionPersistence` (`list` / `open` / `read`) instead of the deprecated synchronous `Session` event readers, provider connection facts come from the live `settings.describe()` projection, and the browser bundle imports no harness Client package (icons are drawn inline), so a renamed primitives icon can no longer crash the panel.
 - **Zero build step** - the browser bundle is a hand-written `__ModuleLoader__` module (no bundler, no npm install for consumers); the server is plain ESM. Clone, add, restart.
 - **Read-only, loopback-only API** - five `GET` endpoints behind a peer-socket loopback fence; nothing is ever written to your sessions.
 - **Keys stay in the credentials seam** - provider API keys are resolved through the harness credentials service at request time. The plugin stores nothing.
-- **Incremental aggregation** - per-session fold state is cached (`<DSH_HOME>/storages/usage-stats-cache.json`); steady-state cost stays O(new events) no matter how large the logs grow.
+- **Incremental aggregation** - per-session fold state is cached (`<DSH_HOME>/storages/usage-stats-cache.json`) behind a stable artifact key (size + event count); steady-state cost stays O(new events) no matter how large the logs grow (measured: ~0.2 s for 121 local sessions).
 - **Resilient panel** - network/timeout/HTTP errors get friendly localized messages, transient failures retry with backoff, and the last good payload is kept so a hiccup never blanks the panel.
-- **Locale-aware formatting** - 亿/万 for zh/ja, K/M/B for en.
+- **Locale-aware formatting** - 亿/万 for zh/ja, K/M/B for en, and every color comes from a light/dark theme token.
 
 ## Supported providers
 
@@ -112,7 +113,9 @@ flowchart LR
   K[credentials seam] -. resolve keys at request time .-> E
 ```
 
-The server registers five exact routes under `/api`, so they take precedence over the connection plugin's `/api` prefix handler. Live sessions fold their in-memory tail; persisted sessions only reprocess events after the backend's opaque revision changes (with contiguity checks so a truncated log is refolded exactly).
+The server registers five exact routes under `/api`, so they take precedence over the connection plugin's `/api` prefix handler. Aggregation is anchored on `sessionPersistence`: `list()` reports every stored session's log artifact and `open(id, "read")` + `read(offset)` returns only the events after the folded prefix. A session whose artifact did not change (same size and event count) is skipped for that whole round, so steady-state cost is independent of the total log volume.
+
+Folding matches the harness's own `token-meter` projection: a sample rides `assistant/message`'s `data.usage` or, when absent, the last `usage` chunk of that event's `stream`, and `assistant/attempt` (a failed or retried attempt) counts too. A repeated `(turn, step)` **replaces** the earlier value instead of adding to it, and `llm/retry-started` clears the slot so the retried attempt accumulates. A forked session counts only its own events (after `inheritedEventCount`), so an ancestor's usage is never counted twice. Legacy artifacts the backend refuses to open are remembered and excluded from the totals behind a single aggregated warning, so they never slow every refresh down.
 
 | Endpoint | Purpose |
 | --- | --- |
@@ -133,9 +136,10 @@ The server registers five exact routes under `/api`, so they take precedence ove
 
 ```bash
 npm run check   # node --check on every lib file
+npm test        # pure-function assertions for the fold (replace / retry / attribution)
 ```
 
-`lib/usage.js` and `lib/balance.js` are pure modules (no cordis imports) - the folding and balance parsing can be unit-tested and validated against real logs outside the harness.
+`lib/usage.js` and `lib/balance.js` are pure modules (no cordis imports) - the folding and balance parsing can be unit-tested and validated against real logs outside the harness. The browser half has no build step: edit `lib/client.js` and refresh the page (the harness client-hmr re-serves the bundle when the file changes). The Host half (`lib/index.js`) belongs to the Node module graph, so changing it requires a `dsh web` restart.
 
 ## Acknowledgments
 
